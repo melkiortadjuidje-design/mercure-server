@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Forfaits{% endblock %}
+{% block content %}
+<h1>Forfaits</h1>
+<p class="muted">Le prix est affiché pour information (il n'est pas encaissé par le panneau). Le coût en crédits est ce que paie un revendeur pour créer un token de ce forfait.</p>
+{% for p in plans + [None] %}
+<form method="post" action="/plans" class="card">
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ p.id if p else '' }}">
+  <h2>{{ p.name if p else 'Nouveau forfait' }}</h2>
+  <div class="row">
+    <div><label>Nom</label><input name="name" value="{{ p.name if p else '' }}" required maxlength="60"></div>
+    <div><label>Go</label><input name="quota_gb" type="number" step="0.1" min="0.1" value="{{ p.quota_gb if p else 10 }}" required></div>
+    <div><label>Durée (jours)</label><input name="days" type="number" min="1" value="{{ p.days if p else 30 }}" required></div>
+    <div><label>Prix affiché</label><input name="price" value="{{ p.price if p else '' }}" placeholder="ex. 2 000 FCFA" maxlength="40"></div>
+    <div><label>Coût en crédits</label><input name="credit_cost" type="number" min="0" value="{{ p.credit_cost if p else 1 }}"></div>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="active" value="1" style="width:auto" {{ 'checked' if (not p or p.active) }}> Proposé à la vente</label>
+  <button type="submit">{{ 'Enregistrer' if p else 'Ajouter le forfait' }}</button>
+</form>
+{% endfor %}
+{% endblock %}

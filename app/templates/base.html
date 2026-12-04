@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Mercure VPN{% endblock %} · Panneau</title>
+<style>
+:root{--bg:#0A0E1A;--s:#121829;--s2:#18203A;--st:#1F2A44;--c:#00E5FF;--v:#7C4DFF;--t:#E6EAF2;--d:#98A2B8;--g:#2EE59D;--o:#FFB020;--r:#FF5C77}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--c);text-decoration:none}a:hover{text-decoration:underline}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 20px;border-bottom:1px solid var(--st);background:var(--s)}
+.brand{font-weight:800;letter-spacing:2px;color:var(--c);margin-right:auto}
+.brand small{color:var(--d);letter-spacing:0;font-weight:500;margin-left:6px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav a{padding:7px 12px;border-radius:9px;color:var(--d)}
+nav a.on,nav a:hover{background:var(--s2);color:var(--t);text-decoration:none}
+main{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+h1{font-size:24px;margin:0 0 16px}h2{font-size:17px;margin:0 0 12px;color:var(--c)}
+.card{background:var(--s);border:1px solid var(--st);border-radius:16px;padding:18px;margin-bottom:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.two{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.stat{background:var(--s);border:1px solid var(--st);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:26px}.stat span{color:var(--d);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--st);vertical-align:top}
+th{color:var(--d);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.scroll{overflow-x:auto}
+label{display:block;font-size:13px;color:var(--d);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--t);border:1px solid var(--st);border-radius:10px;padding:10px 12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--c);border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1 1 140px}
+button,.btn{display:inline-block;background:var(--c);color:var(--bg);border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;margin-top:12px}
+button.ghost,.btn.ghost{background:transparent;color:var(--c);border:1.5px solid var(--c)}
+button.danger{background:transparent;color:var(--r);border:1.5px solid var(--r)}
+button.small{padding:6px 10px;margin:0;font-size:13px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.ok{background:#2EE59D22;color:var(--g)}.warn{background:#FFB02022;color:var(--o)}.bad{background:#FF5C7722;color:var(--r)}.mut{background:#98A2B822;color:var(--d)}
+.flash{background:#00E5FF18;border:1px solid var(--c);color:var(--t);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.muted{color:var(--d)}.right{text-align:right}
+.tokens{background:var(--bg);border:1px dashed var(--c);border-radius:12px;padding:12px;white-space:pre-wrap;word-break:break-all}
+.bar{height:8px;background:var(--st);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--c)}
+form.inline{display:inline}
+</style>
+</head>
+<body>
+{% if user %}
+<header>
+  <div class="brand">MERCURE VPN<small>{{ 'Administrateur' if user.role=='admin' else 'Revendeur' }} · {{ user.username }}{% if user.role!='admin' %} · {{ user.credits }} crédit(s){% endif %}</small></div>
+  <nav>
+    <a href="/" class="{{ 'on' if path=='/' }}">Accueil</a>
+    <a href="/tokens" class="{{ 'on' if path.startswith('/tokens') }}">Tokens</a>
+    <a href="/clients" class="{{ 'on' if path.startswith('/clients') }}">Clients</a>
+    {% if user.role=='admin' %}
+    <a href="/plans" class="{{ 'on' if path.startswith('/plans') }}">Forfaits</a>
+    <a href="/revendeurs" class="{{ 'on' if path.startswith('/revendeurs') }}">Revendeurs</a>
+    <a href="/annonces" class="{{ 'on' if path.startswith('/annonces') }}">Annonces</a>
+    {% endif %}
+    <a href="/reglages" class="{{ 'on' if path.startswith('/reglages') }}">Réglages</a>
+    <a href="/logout">Quitter</a>
+  </nav>
+</header>
+{% endif %}
+<main>
+{% if flash %}<div class="flash" role="status">{{ flash|unquote }}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

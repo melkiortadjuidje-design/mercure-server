@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Accueil{% endblock %}
+{% block content %}
+<h1>Tableau de bord</h1>
+{% if not vpn_ok %}<div class="flash" style="border-color:var(--r)">Le serveur VPN WireGuard ne répond pas. Sur le serveur : <span class="mono">systemctl restart wg-quick@wg0</span></div>{% endif %}
+<div class="grid" style="margin-bottom:18px">
+  <div class="stat"><b>{{ stats.online }}</b><span>appareils connectés maintenant</span></div>
+  <div class="stat"><b>{{ stats.active_accounts }}</b><span>clients avec forfait actif</span></div>
+  <div class="stat"><b>{{ stats.accounts }}</b><span>clients au total</span></div>
+  <div class="stat"><b>{{ stats.devices }}</b><span>appareils activés</span></div>
+  <div class="stat"><b>{{ stats.used|bytes }}</b><span>données consommées</span></div>
+  <div class="stat"><b>{{ stats.data_tokens_free }}</b><span>tokens de forfait non utilisés</span></div>
+</div>
+<div class="card">
+  <h2>Activité récente</h2>
+  {% if events %}
+  <div class="scroll"><table>
+    <tr><th>Date</th><th>Client</th><th>Événement</th><th>Appareil</th></tr>
+    {% for e in events %}<tr><td class="muted">{{ e.created_at|date }}</td><td><a href="/clients/{{ e.acc_id }}">{{ e.acc_name }}</a></td><td>{{ e.title }}</td><td class="mono muted">{{ e.device_id or '' }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}<p class="muted">Rien pour l'instant. Créez un token dans l'onglet Tokens pour commencer.</p>{% endif %}
+</div>
+{% endblock %}

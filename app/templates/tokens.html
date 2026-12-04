@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% block title %}Tokens{% endblock %}
+{% block content %}
+<h1>Tokens</h1>
+{% if new_tokens %}
+<div class="card" style="border-color:var(--c)">
+  <h2>Tokens créés : copiez-les maintenant</h2>
+  <div class="tokens mono" id="nt">{{ new_tokens|join('\n') }}</div>
+  <button type="button" class="ghost" onclick="navigator.clipboard.writeText(document.getElementById('nt').innerText);this.innerText='Copié'">Copier tout</button>
+</div>
+{% endif %}
+<div class="two">
+  <form method="post" action="/tokens/user" class="card">
+    <h2>Token d'activation (DEMS-USER)</h2>
+    <p class="muted" style="margin-top:0">Le client le saisit dans l'application pour activer son appareil.{% if user.role!='admin' %} Coût : {{ user_cost }} crédit(s) par mois de validité, plus le forfait inclus.{% endif %}</p>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="un">Nom du client (facultatif)</label><input id="un" name="name" maxlength="60" placeholder="Client Mercure">
+    <div class="row">
+      <div><label for="uc">Nombre</label><input id="uc" name="count" type="number" min="1" max="100" value="1"></div>
+      <div><label for="um">Appareils max</label><input id="um" name="max_devices" type="number" min="1" max="10" value="1"></div>
+      <div><label for="ud">Validité (jours)</label><input id="ud" name="days" type="number" min="1" max="3650" value="{{ default_days }}"></div>
+    </div>
+    <label for="up">Forfait inclus (facultatif)</label>
+    <select id="up" name="plan_id"><option value="">Aucun, le client ajoutera un token DATA</option>{% for p in plans %}<option value="{{ p.id }}">{{ p.name }}{% if user.role!='admin' %} (+{{ p.credit_cost }} crédit{{ 's' if p.credit_cost>1 }}){% endif %}</option>{% endfor %}</select>
+    <button type="submit">Créer</button>
+  </form>
+  <form method="post" action="/tokens/data" class="card">
+    <h2>Token de forfait (DEMS-DATA)</h2>
+    <p class="muted" style="margin-top:0">Ajoute des Go et des jours à un client déjà activé.</p>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="dp">Forfait</label>
+    <select id="dp" name="plan_id" required>{% for p in plans %}<option value="{{ p.id }}">{{ p.name }} · {{ p.quota_gb|round(1) }} Go · {{ p.days }} j{% if p.price %} · {{ p.price }}{% endif %}{% if user.role!='admin' %} · {{ p.credit_cost }} crédit{{ 's' if p.credit_cost>1 }}{% endif %}</option>{% endfor %}</select>
+    <label for="dc">Nombre</label><input id="dc" name="count" type="number" min="1" max="100" value="1">
+    <button type="submit">Créer</button>
+    <a class="btn ghost" href="/tokens/export.csv" style="margin-left:6px">Exporter les tokens libres</a>
+  </form>
+</div>
+<div class="card">
+  <h2>Tokens d'activation</h2>
+  <div class="scroll"><table>
+    <tr><th>Token</th><th>Client</th><th>Appareils</th><th>Valable jusqu'au</th><th></th></tr>
+    {% for a in users_t %}<tr><td class="mono">{{ a.token }}</td><td>{{ a.name }}</td><td>{{ a.n_dev }}/{{ a.max_devices }}</td><td>{{ a.expires_at|date }}</td><td><a href="/clients/{{ a.id }}">Détails</a></td></tr>
+    {% else %}<tr><td colspan="5" class="muted">Aucun token.</td></tr>{% endfor %}
+  </table></div>
+</div>
+<div class="card">
+  <h2>Tokens de forfait</h2>
+  <div class="scroll"><table>
+    <tr><th>Token</th><th>Forfait</th><th>État</th><th>Créé le</th></tr>
+    {% for t in data_t %}<tr><td class="mono">{{ t.token }}</td><td>{{ t.plan_name }}</td><td>{% if t.used_by %}<span class="pill mut">Utilisé</span> <a href="/clients/{{ t.used_by }}">{{ t.acc_name }}</a> · {{ t.used_at|date }}{% else %}<span class="pill ok">Disponible</span>{% endif %}</td><td class="muted">{{ t.created_at|date }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Aucun token.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}

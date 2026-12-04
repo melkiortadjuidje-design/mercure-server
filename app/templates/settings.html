@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Réglages{% endblock %}
+{% block content %}
+<h1>Réglages</h1>
+<div class="two">
+  {% if user.role=='admin' %}
+  <form method="post" action="/reglages" class="card">
+    <h2>Réglages généraux</h2>
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="general">
+    <label for="sc">Crédits par token d'activation (par mois de validité)</label><input id="sc" name="user_token_credits" type="number" min="0" value="{{ s.user_token_credits }}">
+    <label for="sv">Validité par défaut (jours)</label><input id="sv" name="default_validity_days" type="number" min="1" value="{{ s.default_validity_days }}">
+    <label for="ss">Lien du canal d'aide (Telegram, WhatsApp)</label><input id="ss" name="support_url" value="{{ s.support_url }}" placeholder="https://t.me/...">
+    <button type="submit">Enregistrer</button>
+  </form>
+  {% endif %}
+  <form method="post" action="/reglages" class="card">
+    <h2>Mon mot de passe</h2>
+    <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="password">
+    <label for="po">Mot de passe actuel</label><input id="po" name="old" type="password" required autocomplete="current-password">
+    <label for="pn">Nouveau mot de passe (8 caractères min.)</label><input id="pn" name="new" type="password" required minlength="8" autocomplete="new-password">
+    <button type="submit">Changer</button>
+  </form>
+</div>
+{% if user.role!='admin' %}
+<div class="card"><h2>Mes crédits : {{ user.credits }}</h2>
+  <div class="scroll"><table>{% for c in my_log %}<tr><td class="muted">{{ c.created_at|date }}</td><td>{{ '%+d'|format(c.delta) }}</td><td class="muted">{{ c.reason }}</td></tr>{% else %}<tr><td class="muted">Aucun mouvement.</td></tr>{% endfor %}</table></div>
+</div>
+{% endif %}
+{% endblock %}

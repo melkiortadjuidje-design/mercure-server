@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Annonces{% endblock %}
+{% block content %}
+<h1>Annonces</h1>
+<form method="post" action="/annonces" class="card">
+  <h2>Nouvelle annonce</h2>
+  <p class="muted" style="margin-top:0">Elle s'affiche dans l'onglet Alertes de l'application.</p>
+  <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="create">
+  <label for="at">Titre</label><input id="at" name="title" required maxlength="120">
+  <label for="ab">Message</label><textarea id="ab" name="body" rows="4" maxlength="2000"></textarea>
+  <button type="submit">Publier</button>
+</form>
+{% for a in rows %}
+<div class="card"><h2>{{ a.title }}</h2><p style="white-space:pre-wrap">{{ a.body }}</p><p class="muted">{{ a.created_at|date }}</p>
+<form method="post" action="/annonces" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="aid" value="{{ a.id }}"><button class="small danger" type="submit">Supprimer</button></form></div>
+{% endfor %}
+{% endblock %}

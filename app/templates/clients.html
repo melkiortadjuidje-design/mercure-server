@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Clients{% endblock %}
+{% block content %}
+<h1>Clients et appareils</h1>
+<div class="two">
+  <form method="post" action="/clients/activate-device" class="card">
+    <h2>Activer un appareil par son ID</h2>
+    <p class="muted" style="margin-top:0">Le client vous envoie l'ID affiché dans son application (DEMS + 16 caractères) : il n'a rien à saisir.</p>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="di">ID de l'appareil</label><input id="di" name="device_id" class="mono" placeholder="DEMS…" maxlength="24" required>
+    <label for="dn">Nom du client</label><input id="dn" name="name" maxlength="60">
+    <div class="row">
+      <div><label for="dm">Appareils max</label><input id="dm" name="max_devices" type="number" min="1" max="10" value="1"></div>
+      <div><label for="dd">Validité (jours)</label><input id="dd" name="days" type="number" min="1" max="3650" value="{{ default_days }}"></div>
+    </div>
+    <label for="dpl">Forfait inclus</label>
+    <select id="dpl" name="plan_id"><option value="">Aucun</option>{% for p in plans %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select>
+    <button type="submit">Activer l'appareil</button>
+  </form>
+  <form method="get" action="/clients" class="card">
+    <h2>Rechercher</h2>
+    <label for="q">Nom, token ou ID d'appareil</label><input id="q" name="q" value="{{ q }}">
+    <button type="submit">Rechercher</button>
+  </form>
+</div>
+<div class="card">
+  <div class="scroll"><table>
+    <tr><th>Client</th><th>Forfait</th><th>Consommé</th><th>Activation</th><th>Appareils</th><th>Dernière connexion</th></tr>
+    {% for a in rows %}
+    {% set pct = (100 * a.used_bytes / a.quota_bytes) if a.quota_bytes else 0 %}
+    <tr>
+      <td><a href="/clients/{{ a.id }}">{{ a.name }}</a><div class="mono muted" style="font-size:12px">{{ a.token or '' }}</div></td>
+      <td>{% if a.plan_name %}{{ a.plan_name }}<div class="muted" style="font-size:12px">jusqu'au {{ a.plan_expires_at|date }}</div>{% else %}<span class="muted">Aucun</span>{% endif %}</td>
+      <td>{{ a.used_bytes|bytes }} / {{ a.quota_bytes|bytes }}<div class="bar"><i style="width:{{ [pct,100]|min }}%"></i></div></td>
+      <td>{% if a.active==0 %}<span class="pill bad">Désactivé</span>{% elif a.expires_at < now() %}<span class="pill warn">Expirée</span>{% else %}<span class="pill ok">Jusqu'au {{ a.expires_at|date }}</span>{% endif %}</td>
+      <td>{{ a.n_dev }}/{{ a.max_devices }}</td>
+      <td class="muted">{{ a.hs|ago }}</td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="muted">Aucun client.</td></tr>{% endfor %}
+  </table></div>
+</div>
+{% endblock %}
